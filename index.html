@@ -253,14 +253,16 @@ function selectCharacter(key){
 }
 function nextCharacter(){
  stopMotion();reset();currentLook=null;portraitContext.clearRect(0,0,384,500);
- motionButton.hidden=true;if(!choice.open)choice.showModal();
+ motionButton.hidden=true;
+ $('caption').textContent='按 1、2、3 开始互动';
+ if(!choice.open)choice.showModal();
 }
 choice.addEventListener('cancel',event=>event.preventDefault());
 document.querySelectorAll('[data-choice]').forEach(button=>button.onclick=()=>selectCharacter(Number(button.dataset.choice)));
 
 function stopMotion(){
  cameraVersion++;clearInterval(tracking);
- stream?.getTracks().forEach(track=>track.stop());stream=null;
+ stream?.getTracks().forEach(track=>track.stop());stream=null;video.srcObject=null;
  motionButton.disabled=false;motionButton.textContent='开启动作跟随';motionButton.setAttribute('aria-pressed','false');
  tilt=0;yaw=0;drawCharacter();
 }
@@ -296,20 +298,20 @@ async function startMotion(){
      nextTilt=Math.max(-.495,Math.min(.495,-cameraTilt*1.5));
     }
     yaw+=(nextYaw-yaw)*.38;tilt+=(nextTilt-tilt)*.38;drawCharacter();
-   }catch{stopMotion();video.srcObject=null;$('caption').textContent='动作跟随中断，按键仍可互动'}
+   }catch{stopMotion();$('caption').textContent='动作跟随中断，按键仍可互动'}
   },80);
  }catch(error){
   if(version===cameraVersion){
-   stopMotion();video.srcObject=null;
+   stopMotion();
    $('caption').textContent=error.name==='NotAllowedError'?'摄像头权限未开启，仍可用按键互动':'摄像头或动作模型未能加载，仍可用按键互动';
   }
  }finally{if(version===cameraVersion)motionButton.disabled=false}
 }
 motionButton.onclick=()=>{
- if(stream){stopMotion();video.srcObject=null;$('caption').textContent='动作跟随已关闭'}
+ if(stream){stopMotion();$('caption').textContent='动作跟随已关闭'}
  else startMotion();
 };
-window.addEventListener('pagehide',()=>{stopMotion();video.srcObject=null});
+window.addEventListener('pagehide',stopMotion);
 function enter(){
  const image=$('portrait');image.classList.remove('enter');void image.offsetWidth;image.classList.add('enter');
 }
@@ -424,7 +426,7 @@ function stopFire(){
 }
 function screenFire(){
  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-  letter.hidden=true;ending.hidden=true;return;
+  nextCharacter();return;
  }
  const ctx=fireScreen.getContext('2d'), width=fireScreen.width=360;
  const height=fireScreen.height=Math.max(140,Math.round(width*innerHeight/innerWidth));
@@ -434,7 +436,7 @@ function screenFire(){
  fireScreen.hidden=false;
  function frame(now){
   const time=(now-start)/1000,rise=Math.min(1,time/1.85);
-  if(time>=3.7){stopFire();return}
+  if(time>=3.7){nextCharacter();return}
   const fade=time<2.55?1:Math.max(0,1-(time-2.55)/1.15);
   ctx.clearRect(0,0,width,height);ctx.globalAlpha=fade;
   if(time>1.18){
@@ -521,7 +523,7 @@ function reset(){
 }
 $('change').onclick=nextCharacter;$('reset').onclick=reset;
 document.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>add(Number(b.dataset.kind)));
-window.addEventListener('keydown',e=>{if($('intro').open||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;if(/^[123]$/.test(e.key)){e.preventDefault();if(choice.open)selectCharacter(Number(e.key));else add(Number(e.key))}if(e.key.toLowerCase()==='r'){if(count<rounds)reset();else if(letter.hidden)nextCharacter()}});
+window.addEventListener('keydown',e=>{if($('intro').open||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;if(/^[123]$/.test(e.key)){e.preventDefault();if(choice.open)selectCharacter(Number(e.key));else add(Number(e.key))}if(e.key.toLowerCase()==='r'&&count<rounds)reset()});
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('caption').textContent='当前浏览器无法进入全屏'}};
 document.addEventListener('fullscreenchange',()=>{$('full').textContent=document.fullscreenElement?'退出全屏':'全屏'});
 
