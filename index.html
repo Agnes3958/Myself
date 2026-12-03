@@ -41,20 +41,20 @@ header button:active,footer button:active,footer button.is-pressed{transform:tra
 .medal{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;width:27%;min-height:0;aspect-ratio:3/4;padding:0;box-shadow:none;filter:drop-shadow(3px 5px 4px #1a100bba)}.medal-ribbon{width:65%;height:56%;margin-bottom:-12%;background:linear-gradient(90deg,#722e28 0 24%,#c49456 24% 31%,#963e33 31% 69%,#c49456 69% 76%,#722e28 76%);clip-path:polygon(0 0,100% 0,67% 100%,33% 100%)}.medal-disc{display:grid;place-items:center;width:82%;aspect-ratio:1;border-radius:50%;border:3px double #6d4625;background:radial-gradient(circle at 35% 28%,#f8da8b,#c59748 62%,#826033);color:#644222;box-shadow:inset 0 0 0 3px #d9b769,inset 0 0 9px #6245227a;font-size:clamp(15px,3vmin,28px);text-shadow:0 1px #f5d989}
 #cabinet{width:min(92vw,62vh,530px);min-width:0;height:clamp(340px,69vh,620px)}
 #portrait{object-fit:contain}
-#pile{inset:5% 3% 9%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));gap:clamp(3px,1vmin,8px);overflow:hidden;container-type:inline-size;z-index:2}
+#pile{inset:3% 2% 8%;display:block;overflow:hidden;container-type:inline-size;z-index:2}
 #pile.full{background:#251b1399;transition:background .35s}
 #pile.clearing{opacity:0;transition:opacity .48s}
-#pile .drop{position:relative;inset:auto;align-self:stretch;justify-self:stretch;width:auto;max-width:100%;min-width:0;min-height:0;max-height:100%;aspect-ratio:auto;box-sizing:border-box;transform:none;animation:tile-in .42s ease-out both;animation-delay:0s}
-#pile .award{padding:2px;overflow:hidden}
-#pile .award b{font-size:clamp(12px,4.5cqw,24px);letter-spacing:.08em}
-#pile .award small{font-size:clamp(9px,3.4cqw,15px);line-height:1.14}
-#pile .mask svg{width:100%;height:100%;min-height:0;max-height:100%;object-fit:contain}
-#pile .medal{width:100%;height:100%;display:grid;grid-template-rows:44% 56%;justify-items:center;place-content:initial}
-#pile .medal-ribbon{width:34%;height:100%;margin:0}
-#pile .medal-disc{height:100%;width:auto;max-width:82%;font-size:clamp(10px,3.5cqw,18px);align-self:start}
-#pile .phrase{padding:3px 4px 3px clamp(8px,3cqw,15px);font-size:clamp(10px,3.55cqw,16px);line-height:1.2;overflow-wrap:anywhere}
-#pile .phrase::before{left:2px;width:6px;background-size:6px 10px}
-@keyframes tile-in{from{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(18deg) scale(.7)}to{opacity:1;transform:none}}
+#pile .drop{position:absolute;max-width:100%;box-sizing:border-box;animation:fly .64s cubic-bezier(.16,.72,.29,1) both}
+#pile .award{width:36%;min-height:0;padding:2px}
+#pile .award b{font-size:clamp(12px,5cqw,25px);letter-spacing:.08em}
+#pile .award small{font-size:clamp(9px,3.5cqw,15px);line-height:1.14}
+#pile .mask{width:26%;height:23%;min-height:0}
+#pile .mask svg{width:100%;height:100%;display:block}
+#pile .medal{width:20%;min-height:0;height:22%;display:grid;grid-template-rows:44% 56%;justify-items:center;place-content:initial}
+#pile .medal-ribbon{width:54%;height:100%;margin:0}
+#pile .medal-disc{height:100%;width:auto;max-width:96%;font-size:clamp(12px,4cqw,20px);align-self:start}
+#pile .phrase{width:44%;min-height:12%;padding:5px 7px 5px clamp(12px,4cqw,22px);font-size:clamp(11px,4cqw,18px);line-height:1.2;overflow-wrap:anywhere}
+#pile .phrase::before{left:3px;width:6px;background-size:6px 10px}
 #progress{position:absolute;right:3%;top:0;z-index:3;background:#251b13;padding:2px 8px;color:#f0d5a6;font:600 13px Georgia,serif;border:1px solid #977750}
 #cabinet .ending{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:20px;background:#211611ed;padding:20px;z-index:5}
 #letter{position:relative;width:min(100%,380px);padding:clamp(18px,5vw,36px);background:repeating-linear-gradient(0deg,transparent 0 24px,#66452210 24px 25px),linear-gradient(120deg,#e8d3a9,#f1e2bf,#c9ab7d);color:#472b20;box-shadow:0 5px 22px #0b0605;border:1px solid #ab8c61;animation:letter-in 1s ease both}
@@ -345,7 +345,12 @@ sound.onclick=()=>{
  enabled=!enabled;sound.textContent=enabled?'声音开':'声音关';sound.setAttribute('aria-pressed',String(enabled));
  if(enabled)wake();else stopVoice();
 };
-const rounds=15;
+const landings=[
+ [48,18,-13],[34,38,10],[63,28,15],[69,51,-8],[39,61,-14],
+ [61,74,12],[31,81,6],[69,87,-10],[31,15,7],[53,47,13],
+ [68,13,-12],[29,51,-7],[61,63,-13],[47,84,7],[47,33,-10]
+];
+const rounds=landings.length;
 const endings=[
  '你终于证明了自己值得。可你本来就不该需要证明。',
  '你把优秀戴成面具，久到连摘下来都像失败。',
@@ -387,7 +392,8 @@ function add(kind){
  else effect('phrase');
  const i=count++,el=document.createElement('div');totals[kind-1]++;updateProgress();
  el.className='drop '+[medal?'medal':'award','mask','phrase'][kind-1];
- el.style.setProperty('--angle',((i*17)%33-16)+'deg');el.style.setProperty('--dx',(i%2? -1:1)*60+'vw');el.style.setProperty('--dy',(i%3-1)*44+'vh');
+ const [x,y,angle]=landings[i];el.style.left=x+'%';el.style.top=y+'%';
+ el.style.setProperty('--angle',angle+'deg');el.style.setProperty('--dx',(i%2? -1:1)*60+'vw');el.style.setProperty('--dy',(i%3-1)*44+'vh');
  if(medal){
   const ribbon=document.createElement('span'),disc=document.createElement('b');
   ribbon.className='medal-ribbon';disc.className='medal-disc';
