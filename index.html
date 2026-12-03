@@ -18,9 +18,9 @@ main:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;b
 .mask svg{width:100%;height:100%;display:block}
 .phrase{width:79%;min-height:17%;padding:13px 13px 13px 29px;border:0;color:#3d2b20;text-shadow:none;text-align:left;justify-items:start;font-weight:600;background:repeating-linear-gradient(0deg,transparent 0 17px,#745b3920 17px 18px),linear-gradient(115deg,#e4d2aa,#f1e4c5 48%,#cfb88e);clip-path:polygon(0 2%,98% 0,100% 93%,95% 97%,89% 95%,84% 100%,77% 97%,70% 100%,62% 97%,53% 100%,47% 97%,34% 100%,25% 96%,19% 100%,10% 97%,0 100%);filter:drop-shadow(3px 5px 4px #1b1310)}
 .phrase:before{content:'';position:absolute;left:8px;top:5px;bottom:4px;width:8px;background:radial-gradient(circle,#554530 2px,transparent 2.7px) center top / 8px 13px repeat-y}
-</style>
-<header><h1>荣誉墙</h1><div class="actions"><button id="change">换个角色</button><button id="sound" aria-pressed="true">声音开</button><button id="full">全屏</button></div></header>
-<main><canvas id="wall" aria-hidden="true"></canvas><section id="cabinet" aria-label="人物区域"><canvas id="portrait" width="384" height="500" aria-label="原创手绘人物"></canvas><div id="pile" aria-hidden="true"></div><div id="caption" role="status">按 1、2、3 开始互动</div><div class="ending" id="ending" hidden><h2>荣誉已经盖住了你</h2><p>你还看得见自己吗？</p><button id="again">下一位</button></div></section></main>
+#choose{color:#eddbb4;background:#291e16;border:1px solid #b18d5e;padding:clamp(20px,5vw,44px);max-width:92vw;box-shadow:0 18px 65px #0e0907}#choose::backdrop{background:#1a110bd9}#choose h2{margin:0 0 12px}#choose p{max-width:38ch;line-height:1.6}#choose menu{display:flex;flex-wrap:wrap;gap:9px;margin:0;padding:0}</style>
+<header><h1>荣誉墙</h1><div class="actions"><button id="motion" aria-pressed="false" hidden>开启动作跟随</button><button id="change">换个角色</button><button id="sound" aria-pressed="true">声音开</button><button id="full">全屏</button></div></header>
+<dialog id="choose" aria-labelledby="choose-title"><h2 id="choose-title">选择角色</h2><p>选好角色后，数字键切换为游戏操作。</p><menu><button data-choice="1"><kbd>1</kbd>男性</button><button data-choice="2"><kbd>2</kbd>女性</button><button data-choice="3"><kbd>3</kbd>随机角色</button></menu></dialog><main><canvas id="wall" aria-hidden="true"></canvas><section id="cabinet" aria-label="人物区域"><canvas id="portrait" width="384" height="500" aria-label="原创手绘人物"></canvas><div id="pile" aria-hidden="true"></div><div id="caption" role="status">按 1、2、3 开始互动</div><div class="ending" id="ending" hidden><h2>荣誉已经盖住了你</h2><p>你还看得见自己吗？</p><button id="again">下一位</button></div></section></main>
 <footer><nav aria-label="外接按钮"><button data-kind="1"><kbd>1</kbd>奖状</button><button data-kind="2"><kbd>2</kbd>面具</button><button data-kind="3"><kbd>3</kbd>评价</button></nav><button id="reset"><kbd>R</kbd>清空覆盖物</button></footer>
 
 <script>
@@ -59,13 +59,20 @@ function portrait(face){
  shape('M191 330 L203 348 L198 365 L209 440 L193 459 L177 442 L185 366 L179 348 Z',face?.look?.tie??'#773b33');
  for(let i=0;i<19;i++)shape('M'+(60+i*14)+' 490 l'+(i<9?22:-22)+' -83',null,'#a28d672f',1);
  if(face){
-  const {jaw,eyes,nose,mouth,tilt,look}=face;
-  p.save();p.translate(192,193);p.rotate(tilt);p.translate(-192,-193);
+  const {jaw,eyes,nose,mouth,tilt,yaw,look}=face;
+  p.save();p.translate(192+yaw*.46,193);p.rotate(tilt);p.scale(1-Math.abs(yaw)*.006,1);p.translate(-192,-193);
+  if(look.group==='female'&&look.cut){
+   const end=[0,254,323,276][look.cut];
+   shape(`M117 165Q105 89 188 85Q269 83 270 164L269 ${end-18}Q245 ${end+8} 220 ${end-5}L166 ${end-5}Q130 ${end+7} 111 ${end-15}Z`,look.hair);
+  }else if(look.cut===2){
+   shape('M139 110Q136 65 199 78Q234 79 240 105Z',look.hair);
+  }
   const left=192-jaw,right=192+jaw;
   shape(`M ${left+6} 173 Q ${left-18} 156 ${left-12} 189 Q ${left-9} 213 ${left+7} 215 M ${right-5} 173 Q ${right+15} 156 ${right+10} 191 Q ${right+8} 214 ${right-6} 214`,'#ad8965');
   shape(`M ${left} 156 Q ${left} 90 192 92 Q ${right} 92 ${right} 154 L ${right-5} 218 Q ${right-12} 261 198 283 Q 192 288 184 282 Q ${left+12} 264 ${left+5} 221 Z`,look.skin);
   shape(`M ${left+1} 178 Q ${left-16} 131 ${left+8} 105 Q 182 72 222 91 Q ${right+17} 98 ${right-1} 174 L ${right-13} 151 Q 215 143 ${look.part} 117 Q ${left+18} 137 ${left+1} 178 Z`,look.hair);
   shape(`M ${left+13} 131 Q 145 103 173 100 M 188 100 Q 226 102 ${right-8} 128`,null,'#78604a',1.5);
+  p.translate(yaw*.65,0);
   for(const x of [192-eyes,192+eyes]){
    shape(`M ${x-13} 164 Q ${x} 153 ${x+13} 162`,null,'#5b4031',2.6);
    shape(`M ${x-12} 180 Q ${x} 169 ${x+12} 178 Q ${x} 185 ${x-12} 180 Z`,'#ede0b8','#382a20',1.6);
@@ -83,6 +90,12 @@ function portrait(face){
    shape(`M ${left+21} 205 l13 7 M ${left+22} 210 l8 6 M ${right-21} 205 l-13 7 M ${right-22} 210 l-8 6`,null,'#985b46',1.6);
   }
   shape(`M 190 179 L 181 ${nose-3} Q 186 ${nose+7} 201 ${nose} M 175 ${mouth} Q 190 ${mouth-7} 209 ${mouth} M 181 ${mouth+6} Q 193 ${mouth+11} 201 ${mouth+6}`,null,'#684536',2.2);
+  p.translate(-yaw*.65,0);
+  if(look.group==='female'&&look.detail>=4){
+   for(const x of [left+2,right-2]){
+    p.fillStyle=look.detail===4?'#c5a35e':'#ddc9a6';p.beginPath();p.ellipse(x,224,3,5,0,0,7);p.fill();
+   }
+  }
   p.restore();
  }
  else {
@@ -92,28 +105,104 @@ function portrait(face){
  shape('M143 163 Q157 151 176 161 M207 160 Q225 151 241 163 M146 179 Q158 171 172 178 M210 178 Q225 170 237 179 M188 176 L181 212 Q188 218 201 212 M175 241 Q190 232 207 241 M181 247 Q192 250 201 246',null,'#533a2c',2.6);
  shape('M161 174 a4 5 0 1 0 0 10 a4 5 0 1 0 0 -10 M224 174 a4 5 0 1 0 0 10 a4 5 0 1 0 0 -10','#221b17',null);
  }
+ if(face?.look.group==='female')shape('M150 298Q170 322 192 335Q220 319 235 298L246 324Q222 352 193 359Q159 352 139 325Z','#ddc6a2');
  p.globalCompositeOperation='source-atop';
- const r=rng(47);for(let i=0;i<7300;i++){p.fillStyle=r()<.5?'#291c132e':'#ebd8a527';p.fillRect(r()*384,r()*500,1,1)}
+ const r=rng(47);for(let i=0;i<1850;i++){p.fillStyle=r()<.5?'#291c132e':'#ebd8a527';p.fillRect(r()*384,r()*500,1,1)}
  p.restore();
 }
-const looks=[
- {coat:'#354540',tie:'#9c643e',skin:'#d2ac81',hair:'#332722',part:169,detail:0},
- {coat:'#503830',tie:'#646f50',skin:'#c49770',hair:'#463026',part:199,detail:2},
- {coat:'#333740',tie:'#8f4739',skin:'#dec09a',hair:'#211d1c',part:156,detail:1},
- {coat:'#534f35',tie:'#753c3b',skin:'#c49d7e',hair:'#574139',part:212,detail:3},
- {coat:'#3b4a4e',tie:'#987846',skin:'#d9ae91',hair:'#392923',part:181,detail:2},
- {coat:'#544243',tie:'#637855',skin:'#d9b99a',hair:'#2a2520',part:143,detail:0}
-];
-let lookIndex=0;
+const costumes={
+ male:[
+ ['#354540','#9c643e','#d2ac81','#332722',169,0,0,58],
+ ['#503830','#646f50','#c49770','#463026',199,2,1,64],
+ ['#333740','#8f4739','#dec09a','#211d1c',156,1,0,61],
+ ['#534f35','#753c3b','#c49d7e','#574139',212,3,2,67],
+ ['#3b4a4e','#987846','#d9ae91','#392923',181,2,2,55],
+ ['#544243','#637855','#d9b99a','#2a2520',143,0,1,60],
+ ['#443929','#86533d','#b38563','#29211e',188,1,1,66],
+ ['#424452','#a0774b','#e0b996','#51392e',203,3,0,56]
+ ],
+ female:[
+ ['#503931','#805048','#d2ac81','#372622',163,4,1,56],
+ ['#414638','#885b47','#dbb69a','#49312a',207,5,2,58],
+ ['#4c3743','#945d52','#d2a886','#292329',147,0,0,54],
+ ['#363e4e','#b07c4b','#bd8d69','#302826',191,4,3,56],
+ ['#5b4431','#675649','#dfbd99','#654136',177,5,1,59],
+ ['#3d504d','#a87465','#b58365','#30211c',210,2,2,60],
+ ['#534852','#967848','#dfb28d','#382c25',157,0,3,53],
+ ['#3d3940','#8e513d','#c99577','#251f24',183,5,0,57]
+ ]
+};
+const looks=Object.entries(costumes).flatMap(([group,items])=>items.map(
+ ([coat,tie,skin,hair,part,detail,cut,jaw])=>({group,coat,tie,skin,hair,part,detail,cut,jaw})
+));
+const choice=$('choose'), motionButton=$('motion');
+let currentLook, lastLook, tilt=0, yaw=0, stream, detector, tracking, cameraVersion=0;
 function drawCharacter(){
- portrait({jaw:60,eyes:32,nose:209,mouth:238,tilt:0,look:looks[lookIndex]});
- enter();
+ if(currentLook)portrait({jaw:currentLook.jaw,eyes:32,nose:209,mouth:238,tilt,yaw,look:currentLook});
+}
+function selectCharacter(key){
+ if(!choice.open)return;
+ const options=key===3?looks:looks.filter(look=>look.group===(key===1?'male':'female'));
+ const pool=options.filter(look=>look!==lastLook);
+ currentLook=pool[Math.floor(Math.random()*pool.length)];lastLook=currentLook;
+ choice.close();drawCharacter();enter();motionButton.hidden=false;
+ $('caption').textContent='按 1、2、3 开始互动';
 }
 function nextCharacter(){
- reset();
- lookIndex=(lookIndex+1)%looks.length;
- drawCharacter();
+ stopMotion();reset();currentLook=null;p.clearRect(0,0,384,500);
+ motionButton.hidden=true;if(!choice.open)choice.showModal();
 }
+choice.addEventListener('cancel',event=>event.preventDefault());
+document.querySelectorAll('[data-choice]').forEach(button=>button.onclick=()=>selectCharacter(Number(button.dataset.choice)));
+
+function stopMotion(){
+ cameraVersion++;clearInterval(tracking);
+ stream?.getTracks().forEach(track=>track.stop());stream=null;
+ motionButton.disabled=false;motionButton.textContent='开启动作跟随';motionButton.setAttribute('aria-pressed','false');
+ tilt=0;yaw=0;drawCharacter();
+}
+const video=document.createElement('video');video.muted=true;video.playsInline=true;
+motionButton.onclick=async()=>{
+ if(stream){stopMotion();video.srcObject=null;$('caption').textContent='动作跟随已关闭';return}
+ const version=++cameraVersion;
+ motionButton.disabled=true;$('caption').textContent='正在开启动作跟随…';
+ try{
+  const acquired=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:480}},audio:false});
+  if(version!==cameraVersion){acquired.getTracks().forEach(track=>track.stop());return}
+  stream=acquired;video.srcObject=stream;await video.play();
+  if(!detector){
+   const base='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22-rc.20250304';
+   const {FaceDetector,FilesetResolver}=await import(base+'/vision_bundle.mjs');
+   const files=await FilesetResolver.forVisionTasks(base+'/wasm');
+   detector=await FaceDetector.createFromOptions(files,{runningMode:'VIDEO',baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite'}});
+  }
+  if(version!==cameraVersion)return;
+  motionButton.textContent='关闭动作跟随';motionButton.setAttribute('aria-pressed','true');
+  $('caption').textContent='试试左右转头或歪头';
+  tracking=setInterval(()=>{
+   if(video.readyState<2)return;
+   try{
+    const faces=detector.detectForVideo(video,performance.now()).detections;
+    const face=faces.reduce((best,item)=>!best||item.boundingBox.width>best.boundingBox.width?item:best,null);
+    let nextYaw=0,nextTilt=0;
+    if(face?.keypoints?.length>=3){
+     const [a,b,nose]=face.keypoints;
+     const [left,right]=a.x<b.x?[a,b]:[b,a];
+     const gap=Math.max(.01,right.x-left.x);
+     nextYaw=Math.max(-24,Math.min(24,((left.x+right.x)/2-nose.x)/gap*64));
+     nextTilt=Math.max(-.33,Math.min(.33,-Math.atan2((right.y-left.y)*video.videoHeight,gap*video.videoWidth)));
+    }
+    yaw+=(nextYaw-yaw)*.38;tilt+=(nextTilt-tilt)*.38;drawCharacter();
+   }catch{stopMotion();video.srcObject=null;$('caption').textContent='动作跟随中断，按键仍可互动'}
+  },80);
+ }catch(error){
+  if(version===cameraVersion){
+   stopMotion();video.srcObject=null;
+   $('caption').textContent=error.name==='NotAllowedError'?'摄像头权限未开启，仍可用按键互动':'摄像头或动作模型未能加载，仍可用按键互动';
+  }
+ }finally{if(version===cameraVersion)motionButton.disabled=false}
+};
+window.addEventListener('pagehide',()=>{stopMotion();video.srcObject=null});
 function enter(){
  const image=$('portrait');image.classList.remove('enter');void image.offsetWidth;image.classList.add('enter');
 }
@@ -205,7 +294,7 @@ sound.onclick=()=>{
 };
 let count=0;const spots=[[50,19],[38,39],[59,42],[43,59],[55,71],[39,82],[60,86],[50,32],[48,51],[51,66],[46,77],[54,13],[50,49],[49,58],[54,92],[44,20],[52,37],[49,68]];
 function add(kind){
- if(count>=spots.length)return;
+ if(choice.open||!currentLook||count>=spots.length)return;
  wake();
  if(kind===1||kind===2)sweep(kind===1?'award':'mask');
  else effect('phrase');
@@ -220,10 +309,10 @@ function add(kind){
 function reset(){clearTimeout(endTimer);stopVoice();count=0;voiceIndex=0;maskIndex=0;$('pile').replaceChildren();$('ending').hidden=true}
 $('change').onclick=nextCharacter;$('again').onclick=nextCharacter;$('reset').onclick=reset;
 document.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>add(Number(b.dataset.kind)));
-window.addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;if(/^[123]$/.test(e.key)){e.preventDefault();add(Number(e.key))}if(e.key.toLowerCase()==='r')reset()});
+window.addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;if(/^[123]$/.test(e.key)){e.preventDefault();if(choice.open)selectCharacter(Number(e.key));else add(Number(e.key))}if(e.key.toLowerCase()==='r')reset()});
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('caption').textContent='当前浏览器无法进入全屏'}};
 document.addEventListener('fullscreenchange',()=>{$('full').textContent=document.fullscreenElement?'退出全屏':'全屏'});
 
-drawCharacter();
+choice.showModal();
 </script>
 </html>
