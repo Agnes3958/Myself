@@ -42,7 +42,6 @@ header button:active,footer button:active,footer button.is-pressed{transform:tra
 #cabinet{width:min(92vw,62vh,530px);min-width:0;height:clamp(340px,69vh,620px)}
 #portrait{object-fit:contain}
 #pile{inset:3% 2% 8%;display:block;overflow:hidden;container-type:inline-size;z-index:2}
-#pile.full{background:#251b1399;transition:background .35s}
 #pile.clearing{opacity:0;transition:opacity .48s}
 #pile .drop{position:absolute;max-width:100%;box-sizing:border-box;animation:fly .64s cubic-bezier(.16,.72,.29,1) both}
 #pile .award{width:36%;min-height:0;padding:2px}
@@ -367,11 +366,10 @@ function updateProgress(){
 function finishRound(){
  const most=Math.max(...totals), winners=totals.filter(total=>total===most).length;
  $('verdict').textContent=endings[winners===1?totals.indexOf(most):3];
- pile.classList.add('full');
  endTimer=setTimeout(()=>{
   pile.classList.add('clearing');
   endTimer=setTimeout(()=>{
-   pile.replaceChildren();pile.classList.remove('full','clearing');
+   pile.replaceChildren();pile.classList.remove('clearing');
    stopVoice();ending.hidden=false;effect('end');
    burnTimer=setTimeout(()=>{
     letter.classList.add('burning');
@@ -410,7 +408,7 @@ function add(kind){
 function reset(){
  clearTimeout(endTimer);clearTimeout(burnTimer);clearTimeout(restartTimer);
  stopVoice();count=0;honorIndex=0;voiceIndex=0;maskIndex=0;totals=[0,0,0];
- pile.replaceChildren();pile.classList.remove('full','clearing');
+ pile.replaceChildren();pile.classList.remove('clearing');
  letter.hidden=false;letter.classList.remove('burning');ending.hidden=true;
  updateProgress();
 }
