@@ -38,10 +38,10 @@ footer button[data-kind="2"] kbd{background:linear-gradient(#d1cca4,#9f9b70);bor
 footer button[data-kind="3"] kbd{background:linear-gradient(#d5ad91,#ab765d);border-color:#d8b092}
 header button:active,footer button:active,footer button.is-pressed{transform:translateY(2px);box-shadow:inset 0 2px 5px #20160f}
 @media(max-width:600px){header,footer{gap:10px;padding-inline:12px}header{flex-wrap:wrap}header h1{padding-inline:21px}header button,footer button{font-size:.875rem}footer nav{gap:5px}footer button[data-kind]{gap:5px;padding-right:7px}}
-</style>
+.medal{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;width:27%;min-height:0;aspect-ratio:3/4;padding:0;box-shadow:none;filter:drop-shadow(3px 5px 4px #1a100bba)}.medal-ribbon{width:65%;height:56%;margin-bottom:-12%;background:linear-gradient(90deg,#722e28 0 24%,#c49456 24% 31%,#963e33 31% 69%,#c49456 69% 76%,#722e28 76%);clip-path:polygon(0 0,100% 0,67% 100%,33% 100%)}.medal-disc{display:grid;place-items:center;width:82%;aspect-ratio:1;border-radius:50%;border:3px double #6d4625;background:radial-gradient(circle at 35% 28%,#f8da8b,#c59748 62%,#826033);color:#644222;box-shadow:inset 0 0 0 3px #d9b769,inset 0 0 9px #6245227a;font-size:clamp(15px,3vmin,28px);text-shadow:0 1px #f5d989}</style>
 <header><h1>荣誉墙</h1><div class="actions"><button id="motion" aria-pressed="false" hidden>开启动作跟随</button><button id="change">换个角色</button><button id="sound" aria-pressed="true">声音开</button><button id="full">全屏</button></div></header>
 <dialog id="choose" aria-labelledby="choose-title"><h2 id="choose-title">选择角色</h2><p>选好角色后会自动开启摄像头动作跟随，数字键切换为游戏操作。</p><menu><button data-choice="1"><kbd>1</kbd>男性</button><button data-choice="2"><kbd>2</kbd>女性</button><button data-choice="3"><kbd>3</kbd>随机角色</button></menu></dialog><main><canvas id="wall" aria-hidden="true"></canvas><section id="cabinet" aria-label="人物区域"><canvas id="portrait" width="384" height="500" aria-label="原创手绘人物"></canvas><div id="pile" aria-hidden="true"></div><div id="caption" role="status">按 1、2、3 开始互动</div><div class="ending" id="ending" hidden><h2>荣誉已经盖住了你</h2><p>你还看得见自己吗？</p><button id="again">下一位</button></div></section></main>
-<footer><nav aria-label="外接按钮"><button data-kind="1"><kbd>1</kbd>奖状</button><button data-kind="2"><kbd>2</kbd>面具</button><button data-kind="3"><kbd>3</kbd>评价</button></nav><button id="reset"><kbd>R</kbd>清空覆盖物</button></footer>
+<footer><nav aria-label="外接按钮"><button data-kind="1"><kbd>1</kbd>奖状 / 奖牌</button><button data-kind="2"><kbd>2</kbd>面具</button><button data-kind="3"><kbd>3</kbd>评价</button></nav><button id="reset"><kbd>R</kbd>清空覆盖物</button></footer>
 
 <script>
 const $=id=>document.getElementById(id), wall=$('wall'), w=wall.getContext('2d'), p=$('portrait').getContext('2d');
@@ -315,23 +315,29 @@ sound.onclick=()=>{
  enabled=!enabled;sound.textContent=enabled?'声音开':'声音关';sound.setAttribute('aria-pressed',String(enabled));
  if(enabled)wake();else stopVoice();
 };
-let count=0;const spots=[[50,19],[38,39],[59,42],[43,59],[55,71],[39,82],[60,86],[50,32],[48,51],[51,66],[46,77],[54,13],[50,49],[49,58],[54,92],[44,20],[52,37],[49,68]];
+let count=0, honorIndex=0;const spots=[[50,19],[38,39],[59,42],[43,59],[55,71],[39,82],[60,86],[50,32],[48,51],[51,66],[46,77],[54,13],[50,49],[49,58],[54,92],[44,20],[52,37],[49,68]];
 function add(kind){
  if(choice.open||!currentLook||count>=spots.length)return;
  const key=document.querySelector('[data-kind="'+kind+'"]');
  if(key?.animate)key.animate([{transform:'translateY(2px)',filter:'brightness(1.15)'},{transform:'translateY(0)',filter:'none'}],{duration:210});
  wake();
- if(kind===1||kind===2)sweep(kind===1?'award':'mask');
+ const honor=kind===1?honorIndex++:0;
+ const medal=kind===1&&honor%2===1;
+ if(kind===1||kind===2)sweep(kind===1&&!medal?'award':'mask');
  else effect('phrase');
- const i=count++,el=document.createElement('div'),[x,y]=spots[i];el.className='drop '+['award','mask','phrase'][kind-1];el.style.left=x+'%';el.style.top=y+'%';
+ const i=count++,el=document.createElement('div'),[x,y]=spots[i];el.className='drop '+[medal?'medal':'award','mask','phrase'][kind-1];el.style.left=x+'%';el.style.top=y+'%';
  el.style.setProperty('--angle',((i*17)%33-16)+'deg');el.style.setProperty('--dx',(i%2? -1:1)*60+'vw');el.style.setProperty('--dy',(i%3-1)*44+'vh');
- if(kind===1){const b=document.createElement('b'),s=document.createElement('small');b.textContent='奖 状';s.textContent=honors[i%honors.length];el.append(b,s)}
+ if(medal){
+  const ribbon=document.createElement('span'),disc=document.createElement('b');
+  ribbon.className='medal-ribbon';disc.className='medal-disc';
+  disc.textContent=['优','一','荣'][Math.floor(honor/2)%3];el.append(ribbon,disc);
+ }else if(kind===1){const b=document.createElement('b'),s=document.createElement('small');b.textContent='奖 状';s.textContent=honors[i%honors.length];el.append(b,s)}
  if(kind===2)el.innerHTML=paperMask();
  if(kind===3){const index=voiceIndex++%phrases.length;el.textContent=phrases[index];speak(index)}
  $('pile').append(el);
  if(count===spots.length)endTimer=setTimeout(()=>{$('ending').hidden=false;effect('end')},680);
 }
-function reset(){clearTimeout(endTimer);stopVoice();count=0;voiceIndex=0;maskIndex=0;$('pile').replaceChildren();$('ending').hidden=true}
+function reset(){clearTimeout(endTimer);stopVoice();count=0;honorIndex=0;voiceIndex=0;maskIndex=0;$('pile').replaceChildren();$('ending').hidden=true}
 $('change').onclick=nextCharacter;$('again').onclick=nextCharacter;$('reset').onclick=reset;
 document.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>add(Number(b.dataset.kind)));
 window.addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;if(/^[123]$/.test(e.key)){e.preventDefault();if(choice.open)selectCharacter(Number(e.key));else add(Number(e.key))}if(e.key.toLowerCase()==='r')reset()});
