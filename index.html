@@ -123,6 +123,32 @@ function wake(){
  if(!enabled)return;
  try{audio??=new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume().catch(()=>{})}catch{}
 }
+function sweep(kind){
+ if(!enabled||!audio)return;
+ const paper=kind==='award', duration=paper?.29:.34, rate=audio.sampleRate;
+ const buffer=audio.createBuffer(1,Math.ceil(duration*rate),rate);
+ const samples=buffer.getChannelData(0);
+ for(let i=0;i<samples.length;i++){
+  const t=i/samples.length;
+  samples[i]=(Math.random()*2-1)*Math.sin(Math.PI*t)**(paper?1.35:2);
+ }
+ const noise=audio.createBufferSource(), filter=audio.createBiquadFilter(), gain=audio.createGain();
+ const now=audio.currentTime;
+ noise.buffer=buffer;
+ filter.type='bandpass';filter.Q.value=paper?.65:1;
+ filter.frequency.setValueAtTime(paper?760:380,now);
+ filter.frequency.exponentialRampToValueAtTime(paper?3200:1250,now+duration*.44);
+ filter.frequency.exponentialRampToValueAtTime(paper?950:260,now+duration);
+ gain.gain.value=paper?.48:.37;
+ noise.connect(filter);filter.connect(gain);gain.connect(audio.destination);noise.start(now);
+ if(!paper){
+  const tap=audio.createOscillator(), level=audio.createGain(), hit=now+duration;
+  tap.type='triangle';tap.frequency.setValueAtTime(240,hit);tap.frequency.exponentialRampToValueAtTime(96,hit+.11);
+  level.gain.setValueAtTime(.0001,hit);level.gain.linearRampToValueAtTime(.085,hit+.008);
+  level.gain.exponentialRampToValueAtTime(.0001,hit+.11);
+  tap.connect(level);level.connect(audio.destination);tap.start(hit);tap.stop(hit+.12);
+ }
+}
 function effect(kind){
  if(!enabled||audio?.state!=='running')return;
  const profiles={entry:[155,68,.55,.1],award:[340,110,.25,.13],mask:[185,54,.34,.17],phrase:[225,132,.18,.075],end:[72,40,.72,.13]};
@@ -180,7 +206,9 @@ sound.onclick=()=>{
 let count=0;const spots=[[50,19],[38,39],[59,42],[43,59],[55,71],[39,82],[60,86],[50,32],[48,51],[51,66],[46,77],[54,13],[50,49],[49,58],[54,92],[44,20],[52,37],[49,68]];
 function add(kind){
  if(count>=spots.length)return;
- wake();effect(['award','mask','phrase'][kind-1]);
+ wake();
+ if(kind===1||kind===2)sweep(kind===1?'award':'mask');
+ else effect('phrase');
  const i=count++,el=document.createElement('div'),[x,y]=spots[i];el.className='drop '+['award','mask','phrase'][kind-1];el.style.left=x+'%';el.style.top=y+'%';
  el.style.setProperty('--angle',((i*17)%33-16)+'deg');el.style.setProperty('--dx',(i%2? -1:1)*60+'vw');el.style.setProperty('--dy',(i%3-1)*44+'vh');
  if(kind===1){const b=document.createElement('b'),s=document.createElement('small');b.textContent='奖 状';s.textContent=honors[i%honors.length];el.append(b,s)}
