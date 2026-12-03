@@ -61,12 +61,13 @@ header button:active,footer button:active,footer button.is-pressed{transform:tra
 @keyframes letter-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 #screen-fire{position:fixed;inset:0;width:100%;height:100%;z-index:100;pointer-events:none}
 @media(prefers-reduced-motion:reduce){#pile .drop,#letter{animation:none}#pile.clearing{transition:none}}
-#intro{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;background:#000;overflow:hidden}
+#intro{position:fixed;inset:0;margin:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;border:0;padding:0;background:#000;overflow:hidden}
 #intro::backdrop{background:#000}
-#intro-video{display:block;width:100%;height:100%;object-fit:contain}
+#intro-video{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+@media(max-aspect-ratio:1/1){#intro-video{object-fit:contain}}
 #intro-continue{position:absolute;left:50%;bottom:8%;transform:translateX(-50%)}
 </style>
-<dialog id="intro" aria-label="开场动画"><video id="intro-video" src="./intro.mp4" playsinline muted preload="auto"></video><button id="intro-continue" hidden>播放开场动画</button></dialog>
+<dialog id="intro" aria-label="开场动画"><video id="intro-video" src="./intro.mp4" playsinline preload="auto"></video><button id="intro-continue" hidden>有声播放</button></dialog>
 <header><h1>荣誉墙</h1><div class="actions"><button id="motion" aria-pressed="false" hidden>开启动作跟随</button><button id="change">换个角色</button><button id="sound" aria-pressed="true">声音开</button><button id="full">全屏</button></div></header>
 <dialog id="choose" aria-labelledby="choose-title"><h2 id="choose-title">选择角色</h2><p>选好角色后会自动开启摄像头动作跟随，数字键切换为游戏操作。</p><menu><button data-choice="1"><kbd>1</kbd>男性</button><button data-choice="2"><kbd>2</kbd>女性</button><button data-choice="3"><kbd>3</kbd>随机角色</button></menu></dialog><main><canvas id="wall" aria-hidden="true"></canvas><section id="cabinet" aria-label="人物区域"><canvas id="portrait" width="384" height="500" aria-label="原创手绘人物"></canvas><div id="pile" aria-hidden="true"></div><output id="progress" aria-label="已选择次数">0 / 15</output><div id="caption" role="status">按 1、2、3 开始互动</div><div class="ending" id="ending" hidden role="dialog" aria-modal="true" aria-label="结局"><article id="letter"><p id="verdict" aria-live="polite"></p></article></div></section></main><canvas id="screen-fire" aria-hidden="true" hidden></canvas>
 <footer><nav aria-label="外接按钮"><button data-kind="1"><kbd>1</kbd>奖状 / 奖牌</button><button data-kind="2"><kbd>2</kbd>面具</button><button data-kind="3"><kbd>3</kbd>评价</button></nav><button id="reset"><kbd>R</kbd>清空覆盖物</button></footer>
@@ -480,7 +481,7 @@ function playIntro(){
  introContinue.hidden=true;
  introVideo.play().catch(()=>{
   if(introVideo.error)introFailed();
-  else introContinue.hidden=false;
+  else {introContinue.hidden=false;introContinue.focus()}
  });
 }
 introVideo.addEventListener('ended',finishIntro,{once:true});
