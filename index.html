@@ -81,8 +81,10 @@ header button:active,footer button:active,footer button.is-pressed{transform:tra
 #intro-video{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
 @media(max-aspect-ratio:1/1){#intro-video{object-fit:contain}}
 #intro-continue{position:absolute;left:50%;bottom:8%;transform:translateX(-50%)}
+#intro-skip{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));min-height:44px;padding:8px 17px;border:1px solid #d1a86c99;border-radius:3px;background:#231810d9;color:#f1ddb4;font-size:15px}
+#intro-skip:hover,#intro-skip:focus-visible{background:#543526;outline:2px solid #e6c38b;outline-offset:3px}
 </style>
-<dialog id="intro" aria-label="开场动画"><video id="intro-video" src="./intro.mp4?v=narrated-1" playsinline preload="auto"></video><button id="intro-continue" hidden>有声播放</button></dialog>
+<dialog id="intro" aria-label="开场动画"><video id="intro-video" src="./intro.mp4?v=narrated-1" playsinline preload="auto"></video><button id="intro-continue" hidden>有声播放</button><button id="intro-skip" type="button">跳过</button></dialog>
 <header><h1>荣誉墙</h1><div class="actions"><button id="motion" aria-pressed="false" hidden>开启动作跟随</button><button id="change">换个角色</button><button id="sound" aria-pressed="true">声音开</button><button id="full">全屏</button></div></header>
 <dialog id="choose" aria-labelledby="choose-title" aria-describedby="choose-note">
 <h2 id="choose-title" tabindex="-1" autofocus>选择角色</h2>
@@ -251,11 +253,12 @@ function selectCharacter(key){
  choice.close();drawCharacter();enter();motionButton.hidden=false;
  startMotion();
 }
-function nextCharacter(){
+function nextCharacter(replayIntro=false){
  stopMotion();reset();currentLook=null;portraitContext.clearRect(0,0,384,500);
  motionButton.hidden=true;
  $('caption').textContent='按 1、2、3 开始互动';
- if(!choice.open)choice.showModal();
+ if(replayIntro)showIntro();
+ else if(!choice.open)choice.showModal();
 }
 choice.addEventListener('cancel',event=>event.preventDefault());
 document.querySelectorAll('[data-choice]').forEach(button=>button.onclick=()=>selectCharacter(Number(button.dataset.choice)));
@@ -426,7 +429,7 @@ function stopFire(){
 }
 function screenFire(){
  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-  nextCharacter();return;
+  nextCharacter(true);return;
  }
  const ctx=fireScreen.getContext('2d'), width=fireScreen.width=360;
  const height=fireScreen.height=Math.max(140,Math.round(width*innerHeight/innerWidth));
@@ -436,7 +439,7 @@ function screenFire(){
  fireScreen.hidden=false;
  function frame(now){
   const time=(now-start)/1000,rise=Math.min(1,time/1.85);
-  if(time>=3.7){nextCharacter();return}
+  if(time>=3.7){nextCharacter(true);return}
   const fade=time<2.55?1:Math.max(0,1-(time-2.55)/1.15);
   ctx.clearRect(0,0,width,height);ctx.globalAlpha=fade;
   if(time>1.18){
@@ -521,7 +524,7 @@ function reset(){
  letter.hidden=false;ending.hidden=true;
  updateProgress();
 }
-$('change').onclick=nextCharacter;$('reset').onclick=reset;
+$('change').onclick=()=>nextCharacter();$('reset').onclick=reset;
 document.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>add(Number(b.dataset.kind)));
 window.addEventListener('keydown',e=>{if($('intro').open||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;if(/^[123]$/.test(e.key)){e.preventDefault();if(choice.open)selectCharacter(Number(e.key));else add(Number(e.key))}if(e.key.toLowerCase()==='r'&&count<rounds)reset()});
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('caption').textContent='当前浏览器无法进入全屏'}};
@@ -529,22 +532,32 @@ document.addEventListener('fullscreenchange',()=>{$('full').textContent=document
 
 const intro=$('intro'),introVideo=$('intro-video'),introContinue=$('intro-continue');
 function finishIntro(){
+ if(!intro.open)return;
  introVideo.pause();intro.close();if(!choice.open)choice.showModal();
 }
 function introFailed(){
+ if(!intro.open)return;
  introContinue.textContent='进入游戏';introContinue.hidden=false;introContinue.onclick=finishIntro;
 }
 function playIntro(){
  introContinue.hidden=true;
- introVideo.play().catch(()=>{
+ introVideo.play().catch(error=>{
+  if(!intro.open||error.name==='AbortError')return;
   if(introVideo.error)introFailed();
   else {introContinue.hidden=false;introContinue.focus()}
  });
 }
-introVideo.addEventListener('ended',finishIntro,{once:true});
+function showIntro(){
+ introVideo.currentTime=0;
+ introContinue.textContent='有声播放';
+ introContinue.onclick=playIntro;
+ if(!intro.open)intro.showModal();
+ playIntro();
+}
+introVideo.addEventListener('ended',finishIntro);
 introVideo.addEventListener('error',introFailed);
 intro.addEventListener('cancel',event=>{event.preventDefault();finishIntro()});
-introContinue.onclick=playIntro;
-intro.showModal();playIntro();
+$('intro-skip').onclick=finishIntro;
+showIntro();
 </script>
 </html>
