@@ -20,7 +20,7 @@ main:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;b
 .phrase:before{content:'';position:absolute;left:8px;top:5px;bottom:4px;width:8px;background:radial-gradient(circle,#554530 2px,transparent 2.7px) center top / 8px 13px repeat-y}
 #choose{color:#eddbb4;background:#291e16;border:1px solid #b18d5e;padding:clamp(20px,5vw,44px);max-width:92vw;box-shadow:0 18px 65px #0e0907}#choose::backdrop{background:#1a110bd9}#choose h2{margin:0 0 12px}#choose p{max-width:38ch;line-height:1.6}#choose menu{display:flex;flex-wrap:wrap;gap:9px;margin:0;padding:0}</style>
 <header><h1>荣誉墙</h1><div class="actions"><button id="motion" aria-pressed="false" hidden>开启动作跟随</button><button id="change">换个角色</button><button id="sound" aria-pressed="true">声音开</button><button id="full">全屏</button></div></header>
-<dialog id="choose" aria-labelledby="choose-title"><h2 id="choose-title">选择角色</h2><p>选好角色后，数字键切换为游戏操作。</p><menu><button data-choice="1"><kbd>1</kbd>男性</button><button data-choice="2"><kbd>2</kbd>女性</button><button data-choice="3"><kbd>3</kbd>随机角色</button></menu></dialog><main><canvas id="wall" aria-hidden="true"></canvas><section id="cabinet" aria-label="人物区域"><canvas id="portrait" width="384" height="500" aria-label="原创手绘人物"></canvas><div id="pile" aria-hidden="true"></div><div id="caption" role="status">按 1、2、3 开始互动</div><div class="ending" id="ending" hidden><h2>荣誉已经盖住了你</h2><p>你还看得见自己吗？</p><button id="again">下一位</button></div></section></main>
+<dialog id="choose" aria-labelledby="choose-title"><h2 id="choose-title">选择角色</h2><p>选好角色后会自动开启摄像头动作跟随，数字键切换为游戏操作。</p><menu><button data-choice="1"><kbd>1</kbd>男性</button><button data-choice="2"><kbd>2</kbd>女性</button><button data-choice="3"><kbd>3</kbd>随机角色</button></menu></dialog><main><canvas id="wall" aria-hidden="true"></canvas><section id="cabinet" aria-label="人物区域"><canvas id="portrait" width="384" height="500" aria-label="原创手绘人物"></canvas><div id="pile" aria-hidden="true"></div><div id="caption" role="status">按 1、2、3 开始互动</div><div class="ending" id="ending" hidden><h2>荣誉已经盖住了你</h2><p>你还看得见自己吗？</p><button id="again">下一位</button></div></section></main>
 <footer><nav aria-label="外接按钮"><button data-kind="1"><kbd>1</kbd>奖状</button><button data-kind="2"><kbd>2</kbd>面具</button><button data-kind="3"><kbd>3</kbd>评价</button></nav><button id="reset"><kbd>R</kbd>清空覆盖物</button></footer>
 
 <script>
@@ -146,7 +146,7 @@ function selectCharacter(key){
  const pool=options.filter(look=>look!==lastLook);
  currentLook=pool[Math.floor(Math.random()*pool.length)];lastLook=currentLook;
  choice.close();drawCharacter();enter();motionButton.hidden=false;
- $('caption').textContent='按 1、2、3 开始互动';
+ startMotion();
 }
 function nextCharacter(){
  stopMotion();reset();currentLook=null;p.clearRect(0,0,384,500);
@@ -162,8 +162,7 @@ function stopMotion(){
  tilt=0;yaw=0;drawCharacter();
 }
 const video=document.createElement('video');video.muted=true;video.playsInline=true;
-motionButton.onclick=async()=>{
- if(stream){stopMotion();video.srcObject=null;$('caption').textContent='动作跟随已关闭';return}
+async function startMotion(){
  const version=++cameraVersion;
  motionButton.disabled=true;$('caption').textContent='正在开启动作跟随…';
  try{
@@ -201,6 +200,10 @@ motionButton.onclick=async()=>{
    $('caption').textContent=error.name==='NotAllowedError'?'摄像头权限未开启，仍可用按键互动':'摄像头或动作模型未能加载，仍可用按键互动';
   }
  }finally{if(version===cameraVersion)motionButton.disabled=false}
+}
+motionButton.onclick=()=>{
+ if(stream){stopMotion();video.srcObject=null;$('caption').textContent='动作跟随已关闭'}
+ else startMotion();
 };
 window.addEventListener('pagehide',()=>{stopMotion();video.srcObject=null});
 function enter(){
