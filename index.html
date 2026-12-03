@@ -18,7 +18,27 @@ main:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;b
 .mask svg{width:100%;height:100%;display:block}
 .phrase{width:79%;min-height:17%;padding:13px 13px 13px 29px;border:0;color:#3d2b20;text-shadow:none;text-align:left;justify-items:start;font-weight:600;background:repeating-linear-gradient(0deg,transparent 0 17px,#745b3920 17px 18px),linear-gradient(115deg,#e4d2aa,#f1e4c5 48%,#cfb88e);clip-path:polygon(0 2%,98% 0,100% 93%,95% 97%,89% 95%,84% 100%,77% 97%,70% 100%,62% 97%,53% 100%,47% 97%,34% 100%,25% 96%,19% 100%,10% 97%,0 100%);filter:drop-shadow(3px 5px 4px #1b1310)}
 .phrase:before{content:'';position:absolute;left:8px;top:5px;bottom:4px;width:8px;background:radial-gradient(circle,#554530 2px,transparent 2.7px) center top / 8px 13px repeat-y}
-#choose{color:#eddbb4;background:#291e16;border:1px solid #b18d5e;padding:clamp(20px,5vw,44px);max-width:92vw;box-shadow:0 18px 65px #0e0907}#choose::backdrop{background:#1a110bd9}#choose h2{margin:0 0 12px}#choose p{max-width:38ch;line-height:1.6}#choose menu{display:flex;flex-wrap:wrap;gap:9px;margin:0;padding:0}</style>
+#choose{color:#eddbb4;background:#291e16;border:1px solid #b18d5e;padding:clamp(20px,5vw,44px);max-width:92vw;box-shadow:0 18px 65px #0e0907}#choose::backdrop{background:#1a110bd9}#choose h2{margin:0 0 12px}#choose p{max-width:38ch;line-height:1.6}#choose menu{display:flex;flex-wrap:wrap;gap:9px;margin:0;padding:0}
+/* The controls share the wall's painted wood and aged hardware. */
+header,footer{position:relative;isolation:isolate;padding:14px clamp(16px,4vw,66px);border-color:#100d09;background:repeating-linear-gradient(2deg,#150f0c24 0 1px,transparent 1px 5px),linear-gradient(90deg,#211911,#412b1d 42%,#302319 80%,#221910);box-shadow:inset 0 1px #a5804d60,inset 0 -3px #120e0a,0 4px 11px #1b110c80}
+header::before,footer::before{content:"";position:absolute;inset:4px 7px;border-top:1px solid #94704575;border-bottom:1px solid #8a653958;pointer-events:none;z-index:-1}
+header h1{position:relative;margin:0;padding:7px 26px 8px;color:#ebcca0;font:700 clamp(23px,3.05vw,40px)/1.12 "Songti SC",serif;letter-spacing:.16em;white-space:nowrap;border:1px solid #aa8350;outline:2px solid #1b140e;box-shadow:inset 0 0 0 3px #291813,inset 0 0 15px #250e0aa8,0 3px 5px #180d08;background:repeating-linear-gradient(9deg,#c79a6b11 0 1px,transparent 1px 4px),linear-gradient(110deg,#54241e,#733931 52%,#4c241c);text-shadow:1px 2px 0 #2a1812}
+header h1::before,header h1::after{content:"";position:absolute;top:calc(50% - 2px);width:5px;height:5px;border-radius:50%;background:#b08a56;box-shadow:inset 0 -1px #533a24,0 1px 2px #190b08}
+header h1::before{left:8px}header h1::after{right:8px}
+header .actions,footer nav{align-items:center;gap:8px}
+header button,footer button{min-height:38px;padding:7px 11px;border:1px solid #987648;border-radius:3px;background:linear-gradient(#655136,#423321 78%,#302414);box-shadow:inset 0 1px #e0bb7855,0 2px 0 #160f0a;color:#f0d9ad;text-shadow:0 1px #24180e;white-space:nowrap}
+header button[aria-pressed="true"]{background:linear-gradient(#5b6346,#373e2b);border-color:#8a9064}
+header button:hover,footer button:hover{filter:brightness(1.18)}
+header button:focus-visible,footer button:focus-visible{outline:2px solid #f6d89d;outline-offset:3px}
+footer{padding-block:11px;background:repeating-linear-gradient(1deg,#1b120e2b 0 1px,transparent 1px 4px),linear-gradient(90deg,#231a13,#4a3424 53%,#2b2017)}
+footer button[data-kind]{display:inline-flex;gap:9px;align-items:center;padding:5px 12px 5px 6px;background:linear-gradient(#554534,#38291e)}
+footer button kbd{display:inline-grid;place-items:center;min-width:25px;height:25px;margin:0 6px 0 0;color:#3d2a1b;background:linear-gradient(#e3c78e,#b48c52);border:1px solid #e6c991;border-radius:3px;box-shadow:0 2px #21170e;text-shadow:none;font:700 14px/1 Georgia,serif}
+footer button[data-kind] kbd{margin:0}
+footer button[data-kind="2"] kbd{background:linear-gradient(#d1cca4,#9f9b70);border-color:#d5d2a8}
+footer button[data-kind="3"] kbd{background:linear-gradient(#d5ad91,#ab765d);border-color:#d8b092}
+header button:active,footer button:active,footer button.is-pressed{transform:translateY(2px);box-shadow:inset 0 2px 5px #20160f}
+@media(max-width:600px){header,footer{gap:10px;padding-inline:12px}header{flex-wrap:wrap}header h1{padding-inline:21px}header button,footer button{font-size:.875rem}footer nav{gap:5px}footer button[data-kind]{gap:5px;padding-right:7px}}
+</style>
 <header><h1>荣誉墙</h1><div class="actions"><button id="motion" aria-pressed="false" hidden>开启动作跟随</button><button id="change">换个角色</button><button id="sound" aria-pressed="true">声音开</button><button id="full">全屏</button></div></header>
 <dialog id="choose" aria-labelledby="choose-title"><h2 id="choose-title">选择角色</h2><p>选好角色后会自动开启摄像头动作跟随，数字键切换为游戏操作。</p><menu><button data-choice="1"><kbd>1</kbd>男性</button><button data-choice="2"><kbd>2</kbd>女性</button><button data-choice="3"><kbd>3</kbd>随机角色</button></menu></dialog><main><canvas id="wall" aria-hidden="true"></canvas><section id="cabinet" aria-label="人物区域"><canvas id="portrait" width="384" height="500" aria-label="原创手绘人物"></canvas><div id="pile" aria-hidden="true"></div><div id="caption" role="status">按 1、2、3 开始互动</div><div class="ending" id="ending" hidden><h2>荣誉已经盖住了你</h2><p>你还看得见自己吗？</p><button id="again">下一位</button></div></section></main>
 <footer><nav aria-label="外接按钮"><button data-kind="1"><kbd>1</kbd>奖状</button><button data-kind="2"><kbd>2</kbd>面具</button><button data-kind="3"><kbd>3</kbd>评价</button></nav><button id="reset"><kbd>R</kbd>清空覆盖物</button></footer>
@@ -298,6 +318,8 @@ sound.onclick=()=>{
 let count=0;const spots=[[50,19],[38,39],[59,42],[43,59],[55,71],[39,82],[60,86],[50,32],[48,51],[51,66],[46,77],[54,13],[50,49],[49,58],[54,92],[44,20],[52,37],[49,68]];
 function add(kind){
  if(choice.open||!currentLook||count>=spots.length)return;
+ const key=document.querySelector('[data-kind="'+kind+'"]');
+ if(key?.animate)key.animate([{transform:'translateY(2px)',filter:'brightness(1.15)'},{transform:'translateY(0)',filter:'none'}],{duration:210});
  wake();
  if(kind===1||kind===2)sweep(kind===1?'award':'mask');
  else effect('phrase');
