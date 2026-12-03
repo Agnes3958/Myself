@@ -109,7 +109,8 @@ function portrait(face){
  for(let i=0;i<19;i++)shape('M'+(60+i*14)+' 490 l'+(i<9?22:-22)+' -83',null,'#a28d672f',1);
  if(face){
   const {jaw,eyes,nose,mouth,tilt,yaw,look}=face;
-  p.save();p.translate(192+yaw*.46,193);p.rotate(tilt);p.scale(1-Math.abs(yaw)*.006,1);p.translate(-192,-193);
+  const featureOffset=yaw*.48;
+  p.save();p.translate(192+yaw*.20,252);p.rotate(tilt);p.scale(1-Math.abs(yaw)*.006,1);p.translate(-192,-252);
   if(look.group==='female'&&look.cut){
    const end=[0,254,323,276][look.cut];
    shape(`M117 165Q105 89 188 85Q269 83 270 164L269 ${end-18}Q245 ${end+8} 220 ${end-5}L166 ${end-5}Q130 ${end+7} 111 ${end-15}Z`,look.hair);
@@ -121,7 +122,7 @@ function portrait(face){
   shape(`M ${left} 156 Q ${left} 90 192 92 Q ${right} 92 ${right} 154 L ${right-5} 218 Q ${right-12} 261 198 283 Q 192 288 184 282 Q ${left+12} 264 ${left+5} 221 Z`,look.skin);
   shape(`M ${left+1} 178 Q ${left-16} 131 ${left+8} 105 Q 182 72 222 91 Q ${right+17} 98 ${right-1} 174 L ${right-13} 151 Q 215 143 ${look.part} 117 Q ${left+18} 137 ${left+1} 178 Z`,look.hair);
   shape(`M ${left+13} 131 Q 145 103 173 100 M 188 100 Q 226 102 ${right-8} 128`,null,'#78604a',1.5);
-  p.translate(yaw*.65,0);
+  p.translate(featureOffset,0);
   for(const x of [192-eyes,192+eyes]){
    shape(`M ${x-13} 164 Q ${x} 153 ${x+13} 162`,null,'#5b4031',2.6);
    shape(`M ${x-12} 180 Q ${x} 169 ${x+12} 178 Q ${x} 185 ${x-12} 180 Z`,'#ede0b8','#382a20',1.6);
@@ -139,7 +140,7 @@ function portrait(face){
    shape(`M ${left+21} 205 l13 7 M ${left+22} 210 l8 6 M ${right-21} 205 l-13 7 M ${right-22} 210 l-8 6`,null,'#985b46',1.6);
   }
   shape(`M 190 179 L 181 ${nose-3} Q 186 ${nose+7} 201 ${nose} M 175 ${mouth} Q 190 ${mouth-7} 209 ${mouth} M 181 ${mouth+6} Q 193 ${mouth+11} 201 ${mouth+6}`,null,'#684536',2.2);
-  p.translate(-yaw*.65,0);
+  p.translate(-featureOffset,0);
   if(look.group==='female'&&look.detail>=4){
    for(const x of [left+2,right-2]){
     p.fillStyle=look.detail===4?'#c5a35e':'#ddc9a6';p.beginPath();p.ellipse(x,224,3,5,0,0,7);p.fill();
@@ -237,8 +238,9 @@ async function startMotion(){
      const [a,b,nose]=face.keypoints;
      const [left,right]=a.x<b.x?[a,b]:[b,a];
      const gap=Math.max(.01,right.x-left.x);
-     nextYaw=Math.max(-24,Math.min(24,((left.x+right.x)/2-nose.x)/gap*64));
-     nextTilt=Math.max(-.33,Math.min(.33,-Math.atan2((right.y-left.y)*video.videoHeight,gap*video.videoWidth)));
+     nextYaw=Math.max(-36,Math.min(36,((left.x+right.x)/2-nose.x)/gap*96));
+     const cameraTilt=Math.atan2((right.y-left.y)*video.videoHeight,gap*video.videoWidth);
+     nextTilt=Math.max(-.495,Math.min(.495,-cameraTilt*1.5));
     }
     yaw+=(nextYaw-yaw)*.38;tilt+=(nextTilt-tilt)*.38;drawCharacter();
    }catch{stopMotion();video.srcObject=null;$('caption').textContent='动作跟随中断，按键仍可互动'}
